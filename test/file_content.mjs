@@ -42,6 +42,17 @@ function runTests() {
   const dir = dirs.dist;
 
   describe(`Test if the files from the "${dir}" directory have the expected content`, () => {
+    it('should include app.js only through the HTML template', function () {
+      const html = fs.readFileSync(path.resolve(dir, 'index.html'), 'utf8');
+      const config = fs.readFileSync(
+        path.resolve(dir, 'webpack.config.prod.js'),
+        'utf8',
+      );
+
+      assert.equal(html.split('src="js/app.js"').length - 1, 1);
+      assert.match(config, /inject:\s*false/);
+    });
+
     it('"style.css" should contain a custom banner', function (done) {
       const string = `/*! HTML5 Boilerplate v${pkg.version} | ${pkg.license} License | ${pkg.homepage} */\n`;
       checkString(path.resolve(dir, 'css/style.css'), string, done);
